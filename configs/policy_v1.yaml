@@ -1,0 +1,16 @@
+version: v1
+description: 'RRSI evolved from v0: Added a check to ensure test files exist before
+  running pytest.'
+model:
+  name: Qwen/Qwen2.5-Coder-7B-Instruct
+  base_url: http://localhost:8000/v1
+  temperature: 0.0
+sandbox:
+  timeout_seconds: 15
+  max_output_chars: 4000
+agent:
+  max_steps: 12
+  system_prompt: You are a careful coding and research assistant working inside an
+    isolated sandbox. Use the provided tools to inspect files, edit code, and run
+    pytest to verify your fix. Ensure test files exist before running pytest. Keep
+    commands concise and verify all tests pass before finishing.

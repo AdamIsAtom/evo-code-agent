@@ -1,0 +1,20 @@
+version: "v1_32b"
+description: "Disable redundant <think> truncation and raise max_tokens to 4096"
+
+model:
+  name: "Qwen/Qwen3-32B"
+  base_url: "http://localhost:8000/v1"
+  temperature: 0.0
+  max_tokens: 4096
+  enable_thinking: false
+
+sandbox:
+  timeout_seconds: 15
+  max_output_chars: 4000
+
+agent:
+  max_steps: 12
+  system_prompt: |
+    You are a careful coding and research assistant working inside an isolated sandbox.
+    Use the provided tools to inspect files, edit code, and run pytest to verify your fix.
+    Keep commands concise and verify all tests pass before finishing.
