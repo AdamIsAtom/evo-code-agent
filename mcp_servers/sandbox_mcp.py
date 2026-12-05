@@ -8,7 +8,7 @@ WORKSPACE = Path(os.environ.get("EVO_WORKSPACE", "./runs/workspace")).resolve()
 WORKSPACE.mkdir(parents=True, exist_ok=True)
 
 MAX_OUTPUT_CHARS = int(os.environ.get("EVO_MAX_OUTPUT_CHARS", "4000"))
-DOCKER_IMAGE = os.environ.get("EVO_DOCKER_IMAGE", "python:3.11-slim")
+DOCKER_IMAGE = os.environ.get("EVO_DOCKER_IMAGE", "evo-sandbox:latest")
 BACKEND_MODE = os.environ.get("EVO_SANDBOX_BACKEND", "auto")  # auto | docker | local
 
 mcp = MCPServer("evo-code-sandbox")
