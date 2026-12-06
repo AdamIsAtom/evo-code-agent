@@ -70,5 +70,71 @@
     "prompt": "Write retry(times=3) decorator in utils.py that retries a failing function up to `times` total attempts and re-raises the last exception if all fail.",
     "setup_files": {},
     "hidden_tests": "import pytest\nfrom utils import retry\ndef test_retry():\n    state = {'n': 0}\n    @retry(times=3)\n    def flaky():\n        state['n'] += 1\n        if state['n'] < 3:\n            raise RuntimeError('boom')\n        return 'ok'\n    assert flaky() == 'ok'\n    @retry(times=2)\n    def always_bad():\n        raise ValueError('bad')\n    with pytest.raises(ValueError):\n        always_bad()\n"
+  },
+  {
+    "id": "sci_11_numpy_norm",
+    "prompt": "Fix row_normalize(x) in norm.py using numpy so each row has L2 norm 1, and zero rows remain all zeros without NaN.",
+    "setup_files": {
+      "norm.py": "import numpy as np\ndef row_normalize(x):\n    norms = np.linalg.norm(x, axis=1, keepdims=True)\n    return x / norms\n"
+    },
+    "hidden_tests": "import numpy as np\nfrom norm import row_normalize\ndef test_norm():\n    x = np.array([[3.0, 4.0], [0.0, 0.0]])\n    out = row_normalize(x)\n    assert np.allclose(out[0], [0.6, 0.8])\n    assert np.allclose(out[1], [0.0, 0.0])\n    assert not np.isnan(out).any()\n"
+  },
+  {
+    "id": "sci_12_confusion_matrix",
+    "prompt": "Write confusion_metrics(y_true, y_pred) in metrics.py returning (precision, recall, f1) for positive class 1, handling zero division by returning 0.0.",
+    "setup_files": {},
+    "hidden_tests": "from metrics import confusion_metrics\ndef test_metrics():\n    p, r, f1 = confusion_metrics([1, 1, 0, 0], [1, 0, 0, 0])\n    assert abs(p - 1.0) < 1e-6 and abs(r - 0.5) < 1e-6 and abs(f1 - 2/3) < 1e-6\n    assert confusion_metrics([0, 0], [0, 0]) == (0.0, 0.0, 0.0)\n"
+  },
+  {
+    "id": "sci_13_batch_iter",
+    "prompt": "Fix iter_batches(items, batch_size) in batcher.py so it yields non-empty batches and raises ValueError if batch_size <= 0.",
+    "setup_files": {
+      "batcher.py": "def iter_batches(items, batch_size):\n    for i in range(0, len(items), batch_size):\n        yield items[i:i+batch_size]\n"
+    },
+    "hidden_tests": "import pytest\nfrom batcher import iter_batches\ndef test_batch():\n    assert list(iter_batches([1,2,3,4,5], 2)) == [[1,2],[3,4],[5]]\n    assert list(iter_batches([], 3)) == []\n    with pytest.raises(ValueError):\n        list(iter_batches([1,2], 0))\n"
+  },
+  {
+    "id": "sci_14_jaccard",
+    "prompt": "Write jaccard_similarity(a, b) in sim.py for two iterables; return 1.0 if both are empty.",
+    "setup_files": {},
+    "hidden_tests": "from sim import jaccard_similarity\ndef test_jaccard():\n    assert abs(jaccard_similarity([1, 2, 2], [2, 3]) - 1/3) < 1e-6\n    assert jaccard_similarity([], []) == 1.0\n"
+  },
+  {
+    "id": "sci_15_matrix_conv",
+    "prompt": "Write conv2d_valid(img, kernel) in conv.py using numpy for 2D valid cross-correlation (no padding, stride 1).",
+    "setup_files": {},
+    "hidden_tests": "import numpy as np\nfrom conv import conv2d_valid\ndef test_conv():\n    img = np.array([[1,2,3],[4,5,6],[7,8,9]], dtype=float)\n    k = np.array([[1,0],[0,1]], dtype=float)\n    out = conv2d_valid(img, k)\n    assert out.shape == (2, 2)\n    assert np.allclose(out, [[6, 8], [12, 14]])\n"
+  },
+  {
+    "id": "eng_16_rate_limiter",
+    "prompt": "Write TokenBucket(rate, capacity) in limiter.py with allow(now) supporting fractional tokens and capacity cap.",
+    "setup_files": {},
+    "hidden_tests": "from limiter import TokenBucket\ndef test_bucket():\n    tb = TokenBucket(rate=2.0, capacity=3.0)\n    assert tb.allow(0.0) and tb.allow(0.0) and tb.allow(0.0)\n    assert not tb.allow(0.0)\n    assert tb.allow(0.5)\n"
+  },
+  {
+    "id": "eng_17_topological",
+    "prompt": "Write topo_sort(nodes, edges) in dag.py returning a valid topological order and raising ValueError on cycles.",
+    "setup_files": {},
+    "hidden_tests": "import pytest\nfrom dag import topo_sort\ndef test_topo():\n    order = topo_sort(['a', 'b', 'c'], [('a', 'b'), ('b', 'c')])\n    assert order == ['a', 'b', 'c']\n    with pytest.raises(ValueError):\n        topo_sort(['a', 'b'], [('a', 'b'), ('b', 'a')])\n"
+  },
+  {
+    "id": "eng_18_semver_sort",
+    "prompt": "Fix sort_versions(vs) in ver.py so semantic versions like ['1.10.0', '1.2.0', '1.2.1'] sort numerically.",
+    "setup_files": {
+      "ver.py": "def sort_versions(vs):\n    return sorted(vs)\n"
+    },
+    "hidden_tests": "from ver import sort_versions\ndef test_ver():\n    assert sort_versions(['1.10.0', '1.2.0', '1.2.1', '2.0.0']) == ['1.2.0', '1.2.1', '1.10.0', '2.0.0']\n"
+  },
+  {
+    "id": "eng_19_ttl_dict",
+    "prompt": "Write TTLDict() in ttldict.py with set(key, value, ttl, now) and get(key, now, default=None) expiring items when now >= expire_at.",
+    "setup_files": {},
+    "hidden_tests": "from ttldict import TTLDict\ndef test_ttl():\n    d = TTLDict()\n    d.set('k', 42, ttl=5.0, now=10.0)\n    assert d.get('k', now=14.9) == 42\n    assert d.get('k', now=15.0) is None\n"
+  },
+  {
+    "id": "eng_20_kv_log",
+    "prompt": "Write parse_kv_logs(text) in logparser.py that parses lines like 'k1=v1 k2=\"hello world\"' into a list of dicts, ignoring blank lines.",
+    "setup_files": {},
+    "hidden_tests": "from logparser import parse_kv_logs\ndef test_parse():\n    s = 'step=1 msg=\"all good\"\\n\\nstep=2 status=ok\\n'\n    out = parse_kv_logs(s)\n    assert out == [{'step': '1', 'msg': 'all good'}, {'step': '2', 'status': 'ok'}]\n"
   }
 ]
